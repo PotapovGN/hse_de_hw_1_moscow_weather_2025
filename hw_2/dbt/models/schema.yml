@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: weather_batch_rows
+    description: Суточные показатели из одного пакета. Даты и значения сопоставляются по позиции в массивах JSON.
+  - name: daily_weather
+    description: Одна актуальная строка на город и дату. При пересечении пакетов берётся пакет с большим batch_seq.
+    columns:
+      - name: city
+        description: Город наблюдения.
+        data_tests: [not_null]
+      - name: weather_date
+        description: Дата наблюдения по местному времени.
+        data_tests: [not_null]
+      - name: mean_temperature_c
+        description: Средняя температура воздуха на высоте 2 м, °C.
+        data_tests: [not_null]
+      - name: precipitation_mm
+        description: Сумма осадков за сутки, мм.
+        data_tests: [not_null]
+      - name: batch_seq
+        description: Порядок первого сохранения пакета в исходном слое.
+        data_tests: [not_null]
+      - name: batch_id
+        description: Идентификатор пакета, из которого получены значения.
+        data_tests: [not_null]

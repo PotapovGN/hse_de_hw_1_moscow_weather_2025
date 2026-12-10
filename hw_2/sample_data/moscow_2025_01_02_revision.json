@@ -1,0 +1,9 @@
+{
+  "timezone": "Europe/Moscow",
+  "daily_units": {"time": "iso8601", "temperature_2m_mean": "°C", "precipitation_sum": "mm"},
+  "daily": {
+    "time": ["2025-01-02"],
+    "temperature_2m_mean": [2.40],
+    "precipitation_sum": [2.00]
+  }
+}

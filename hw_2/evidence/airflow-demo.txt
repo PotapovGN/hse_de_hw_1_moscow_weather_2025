@@ -1,0 +1,37 @@
+Граф из API Airflow: load_raw → validate_raw → build_ods → mark_applied
+
+manual__weather_first | moscow_2025_01_01 | 2025-01-01–2025-01-03 | DAG: success
+Задачи: load_raw: success, validate_raw: success, build_ods: success, mark_applied: success
+  build_ods | 17:55:50  Done. PASS=9 WARN=0 ERROR=0 SKIP=0 TOTAL=9
+RAW: пакетов 1, применено 1 | ODS: строк 3, уникальных ключей 3
+
+manual__weather_second | moscow_2025_01_04 | 2025-01-04–2025-01-05 | DAG: success
+Задачи: load_raw: success, validate_raw: success, build_ods: success, mark_applied: success
+  build_ods | 17:55:59  1 of 9 OK created sql incremental model ods.daily_weather ...................... [INSERT 0 2 in 0.06s]
+  build_ods | 17:55:59  Done. PASS=9 WARN=0 ERROR=0 SKIP=0 TOTAL=9
+RAW: пакетов 2, применено 2 | ODS: строк 5, уникальных ключей 5
+
+manual__weather_repeat_second | moscow_2025_01_04 | 2025-01-04–2025-01-05 | DAG: success
+Задачи: load_raw: success, validate_raw: success, build_ods: success, mark_applied: success
+  build_ods | 17:56:06  1 of 9 OK created sql incremental model ods.daily_weather ...................... [INSERT 0 0 in 0.07s]
+  build_ods | 17:56:06  Done. PASS=9 WARN=0 ERROR=0 SKIP=0 TOTAL=9
+RAW: пакетов 2, применено 2 | ODS: строк 5, уникальных ключей 5
+
+manual__weather_revision | moscow_2025_01_02_revision | 2025-01-02–2025-01-02 | DAG: success
+Задачи: load_raw: success, validate_raw: success, build_ods: success, mark_applied: success
+  build_ods | 17:56:15  1 of 9 OK created sql incremental model ods.daily_weather ...................... [INSERT 0 1 in 0.06s]
+  build_ods | 17:56:15  Done. PASS=9 WARN=0 ERROR=0 SKIP=0 TOTAL=9
+RAW: пакетов 3, применено 3 | ODS: строк 5, уникальных ключей 5
+Исправление 2025-01-02: температура 2.10 → 2.40 °C, пакет moscow_2025_01_02_revision.
+
+manual__weather_repeat_first | moscow_2025_01_01 | 2025-01-01–2025-01-03 | DAG: success
+Задачи: load_raw: success, validate_raw: success, build_ods: success, mark_applied: success
+  build_ods | 17:56:22  1 of 9 OK created sql incremental model ods.daily_weather ...................... [INSERT 0 0 in 0.06s]
+  build_ods | 17:56:22  Done. PASS=9 WARN=0 ERROR=0 SKIP=0 TOTAL=9
+RAW: пакетов 3, применено 3 | ODS: строк 5, уникальных ключей 5
+
+manual__weather_bad | moscow_2025_01_06_bad | 2025-01-06–2025-01-06 | DAG: failed
+Задачи: load_raw: success, validate_raw: failed, build_ods: upstream_failed, mark_applied: upstream_failed
+RAW: пакетов 4, применено 3 | ODS: строк 5, уникальных ключей 5
+
+Все сценарии подтверждены.

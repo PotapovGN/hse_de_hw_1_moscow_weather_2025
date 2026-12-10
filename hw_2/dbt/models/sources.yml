@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: weather_archive
+    schema: raw
+    tables:
+      - name: weather_batches
+        description: Архив пакетов Open-Meteo с параметрами запроса и отметкой успешной загрузки.

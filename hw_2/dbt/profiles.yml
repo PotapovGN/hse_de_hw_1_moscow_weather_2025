@@ -1,0 +1,12 @@
+moscow_weather:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('WEATHER_DB_HOST') }}"
+      port: "{{ env_var('WEATHER_DB_PORT') | int }}"
+      dbname: "{{ env_var('WEATHER_DB_NAME') }}"
+      user: "{{ env_var('WEATHER_DB_USER') }}"
+      password: "{{ env_var('WEATHER_DB_PASSWORD') }}"
+      schema: ods
+      threads: 1

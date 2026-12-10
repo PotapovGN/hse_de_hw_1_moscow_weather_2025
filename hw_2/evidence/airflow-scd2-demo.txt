@@ -1,0 +1,60 @@
+Граф из API Airflow: load_raw → validate_raw → build_ods → mark_applied
+
+manual__weather_first | moscow_2025_01_01 | 2025-01-01–2025-01-03 | DAG: success
+Задачи: load_raw: success, validate_raw: success, build_ods: success, mark_applied: success
+  build_ods | 21:35:05  Done. PASS=13 WARN=0 ERROR=0 SKIP=0 TOTAL=13
+Число версий SCD2 — 3, число актуальных — 3
+RAW: пакетов 1, применено 1 | ODS: строк 3, уникальных ключей 3
+
+manual__weather_second | moscow_2025_01_04 | 2025-01-04–2025-01-05 | DAG: success
+Задачи: load_raw: success, validate_raw: success, build_ods: success, mark_applied: success
+  build_ods | 21:35:13  1 of 13 OK created sql incremental model ods.daily_weather ..................... [INSERT 0 2 in 0.08s]
+  build_ods | 21:35:13  10 of 13 OK snapshotted history.daily_weather_versions ......................... [INSERT 0 2 in 0.09s]
+  build_ods | 21:35:13  Done. PASS=13 WARN=0 ERROR=0 SKIP=0 TOTAL=13
+Число версий SCD2 — 5, число актуальных — 5
+RAW: пакетов 2, применено 2 | ODS: строк 5, уникальных ключей 5
+
+manual__weather_repeat_second | moscow_2025_01_04 | 2025-01-04–2025-01-05 | DAG: success
+Задачи: load_raw: success, validate_raw: success, build_ods: success, mark_applied: success
+  build_ods | 21:35:21  1 of 13 OK created sql incremental model ods.daily_weather ..................... [INSERT 0 0 in 0.08s]
+  build_ods | 21:35:21  10 of 13 OK snapshotted history.daily_weather_versions ......................... [INSERT 0 0 in 0.10s]
+  build_ods | 21:35:21  Done. PASS=13 WARN=0 ERROR=0 SKIP=0 TOTAL=13
+Число версий SCD2 — 5, число актуальных — 5
+Повтор пакета воспроизвёл историю SCD2. Число совпавших версий — 5
+RAW: пакетов 2, применено 2 | ODS: строк 5, уникальных ключей 5
+
+manual__weather_revision | moscow_2025_01_02_revision | 2025-01-02–2025-01-02 | DAG: success
+Задачи: load_raw: success, validate_raw: success, build_ods: success, mark_applied: success
+  build_ods | 21:35:28  1 of 13 OK created sql incremental model ods.daily_weather ..................... [INSERT 0 1 in 0.07s]
+  build_ods | 21:35:28  10 of 13 OK snapshotted history.daily_weather_versions ......................... [INSERT 0 1 in 0.08s]
+  build_ods | 21:35:28  Done. PASS=13 WARN=0 ERROR=0 SKIP=0 TOTAL=13
+Число версий SCD2 — 6, число актуальных — 5
+Москва, 2025-01-02. Температура исправлена с 2.10 до 2.40 °C
+Версия 6345fb806c45bec6452bfb80eb678111, пакет moscow_2025_01_01, 2.10 °C, 2.00 мм, интервал UTC [2026-12-08T21:35:05.584534+00:00, 2026-12-08T21:35:28.370706+00:00), актуальна=False
+Версия 969a3b4df975f23720f1dea7b1a1e193, пакет moscow_2025_01_02_revision, 2.40 °C, 2.00 мм, интервал UTC [2026-12-08T21:35:28.370706+00:00, ∞), актуальна=True
+RAW: пакетов 3, применено 3 | ODS: строк 5, уникальных ключей 5
+Исправление 2025-01-02: температура 2.10 → 2.40 °C, пакет moscow_2025_01_02_revision.
+
+manual__weather_repeat_revision | moscow_2025_01_02_revision | 2025-01-02–2025-01-02 | DAG: success
+Задачи: load_raw: success, validate_raw: success, build_ods: success, mark_applied: success
+  build_ods | 21:35:35  1 of 13 OK created sql incremental model ods.daily_weather ..................... [INSERT 0 0 in 0.07s]
+  build_ods | 21:35:35  10 of 13 OK snapshotted history.daily_weather_versions ......................... [INSERT 0 0 in 0.08s]
+  build_ods | 21:35:35  Done. PASS=13 WARN=0 ERROR=0 SKIP=0 TOTAL=13
+Число версий SCD2 — 6, число актуальных — 5
+Повтор пакета воспроизвёл историю SCD2. Число совпавших версий — 6
+
+manual__weather_repeat_first | moscow_2025_01_01 | 2025-01-01–2025-01-03 | DAG: success
+Задачи: load_raw: success, validate_raw: success, build_ods: success, mark_applied: success
+  build_ods | 21:35:43  1 of 13 OK created sql incremental model ods.daily_weather ..................... [INSERT 0 0 in 0.07s]
+  build_ods | 21:35:43  10 of 13 OK snapshotted history.daily_weather_versions ......................... [INSERT 0 0 in 0.10s]
+  build_ods | 21:35:43  Done. PASS=13 WARN=0 ERROR=0 SKIP=0 TOTAL=13
+Число версий SCD2 — 6, число актуальных — 5
+Повтор пакета воспроизвёл историю SCD2. Число совпавших версий — 6
+RAW: пакетов 3, применено 3 | ODS: строк 5, уникальных ключей 5
+
+manual__weather_bad | moscow_2025_01_06_bad | 2025-01-06–2025-01-06 | DAG: failed
+Задачи: load_raw: success, validate_raw: failed, build_ods: upstream_failed, mark_applied: upstream_failed
+Число версий SCD2 — 6, число актуальных — 5
+RAW: пакетов 4, применено 3 | ODS: строк 5, уникальных ключей 5
+
+Все сценарии подтверждены.

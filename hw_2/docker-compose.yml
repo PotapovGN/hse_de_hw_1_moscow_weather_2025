@@ -1,0 +1,107 @@
+name: moscow-weather-hw2
+
+x-airflow: &airflow
+  image: moscow-weather-airflow:2.11.0
+  pull_policy: never
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:?Set AIRFLOW_DB_PASSWORD in .env}@airflow-db:5432/airflow
+    AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY:?Set AIRFLOW_SECRET_KEY in .env}
+    AIRFLOW__API__AUTH_BACKENDS: airflow.providers.fab.auth_manager.api.auth.backend.basic_auth,airflow.api.auth.backend.session
+    PGTZ: UTC
+    WEATHER_DB_HOST: postgres
+    WEATHER_DB_PORT: "5432"
+    WEATHER_DB_NAME: ${WEATHER_DB_NAME:?Set WEATHER_DB_NAME in .env}
+    WEATHER_DB_USER: ${WEATHER_DB_USER:?Set WEATHER_DB_USER in .env}
+    WEATHER_DB_PASSWORD: ${WEATHER_DB_PASSWORD:?Set WEATHER_DB_PASSWORD in .env}
+    WEATHER_DATABASE_URL: postgresql://${WEATHER_DB_USER}:${WEATHER_DB_PASSWORD}@postgres:5432/${WEATHER_DB_NAME}
+    WEATHER_DBT_EXECUTABLE: /opt/airflow/dbt-venv/bin/dbt
+    WEATHER_DBT_DIR: /opt/airflow/dbt
+    WEATHER_FIXTURE_DIR: /opt/airflow/sample_data
+  volumes:
+    - ./dags:/opt/airflow/dags:ro
+    - ./scripts:/opt/airflow/weather-scripts:ro
+    - ./dbt:/opt/airflow/dbt:ro
+    - ./sample_data:/opt/airflow/sample_data:ro
+    - airflow_logs:/opt/airflow/logs
+
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_DB: ${WEATHER_DB_NAME:?Set WEATHER_DB_NAME in .env}
+      POSTGRES_USER: ${WEATHER_DB_USER:?Set WEATHER_DB_USER in .env}
+      POSTGRES_PASSWORD: ${WEATHER_DB_PASSWORD:?Set WEATHER_DB_PASSWORD in .env}
+    volumes:
+      - weather_data:/var/lib/postgresql/data
+      - ./init/01_weather.sql:/docker-entrypoint-initdb.d/01_weather.sql:ro
+    healthcheck: &postgres-healthcheck
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  airflow-db:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_DB: airflow
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD:?Set AIRFLOW_DB_PASSWORD in .env}
+    volumes:
+      - airflow_metadata:/var/lib/postgresql/data
+    healthcheck: *postgres-healthcheck
+
+  airflow-init:
+    <<: *airflow
+    build: .
+    command: version
+    environment:
+      <<: *airflow-env
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_ADMIN_USERNAME:?Set AIRFLOW_ADMIN_USERNAME in .env}
+      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?Set AIRFLOW_ADMIN_PASSWORD in .env}
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+
+  airflow-webserver:
+    <<: *airflow
+    command: webserver
+    ports:
+      - "127.0.0.1:${AIRFLOW_UI_PORT:-18082}:8080"
+    depends_on: &airflow-ready
+      airflow-db:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, curl, --fail, http://localhost:8080/health]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  airflow-scheduler:
+    <<: *airflow
+    command: scheduler
+    environment:
+      <<: *airflow-env
+      AIRFLOW_ADMIN_USERNAME: ${AIRFLOW_ADMIN_USERNAME:?Set AIRFLOW_ADMIN_USERNAME in .env}
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?Set AIRFLOW_ADMIN_PASSWORD in .env}
+    depends_on: *airflow-ready
+    healthcheck:
+      test: [CMD, airflow, jobs, check, --job-type, SchedulerJob, --local]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  airflow_logs:
+  airflow_metadata:
+  weather_data:
